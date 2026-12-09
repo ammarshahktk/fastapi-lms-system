@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Portal | EDU-PRO LMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex">
+
+  <!-- Sidebar -->
+  <aside class="w-64 bg-indigo-950 text-white flex flex-col justify-between p-6">
+    <div>
+      <h2 class="text-xl font-bold text-indigo-300">EDU-PRO LMS</h2>
+      <span class="inline-block mt-1 text-xs bg-indigo-500/30 text-indigo-200 px-2.5 py-0.5 rounded-full">Teacher Portal</span>
+
+      <!-- Teacher Mini Profile Badge -->
+      <div class="mt-6 p-3.5 rounded-2xl bg-indigo-900/70 border border-indigo-800 flex items-center gap-3">
+        <img id="t-sidebar-pfp" src="https://ui-avatars.com/api/?name=Teacher&background=6366f1&color=fff" alt="Profile" class="w-10 h-10 rounded-full object-cover border border-indigo-400" />
+        <div class="overflow-hidden">
+          <p id="t-sidebar-name" class="text-sm font-bold text-white truncate">Loading...</p>
+          <span id="t-sidebar-status" class="text-[11px] font-semibold text-amber-300">Checking Status...</span>
+        </div>
+      </div>
+
+      <nav class="mt-6 space-y-2">
+        <button onclick="showSection('lectures')" id="nav-lectures" class="w-full text-left px-4 py-2.5 rounded-xl bg-indigo-900 text-white font-medium transition">Upload Lectures</button>
+        <button onclick="showSection('students')" id="nav-students" class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl hover:bg-indigo-900 text-indigo-200 transition">
+          <span>My Students</span>
+          <span id="t-students-badge" class="text-xs bg-indigo-500/40 text-indigo-100 px-2 py-0.5 rounded-full font-semibold">0</span>
+        </button>
+        <button onclick="showSection('attendance')" id="nav-attendance" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-indigo-900 text-indigo-200 transition">Mark &amp; View Attendance</button>
+        <button onclick="showSection('assignments')" id="nav-assignments" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-indigo-900 text-indigo-200 transition">Assignments &amp; Grading</button>
+        <button onclick="showSection('profile')" id="nav-profile" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-indigo-900 text-indigo-200 transition">My Faculty Profile &amp; Edit</button>
+      </nav>
+    </div>
+
+    <div class="space-y-2">
+      <a href="index.html" class="block w-full text-center bg-indigo-900/70 hover:bg-indigo-900 py-2 rounded-xl text-xs font-medium text-indigo-200 transition">← Public Home</a>
+      <button onclick="logout()" class="w-full bg-rose-600 hover:bg-rose-700 py-2.5 rounded-xl font-medium transition">Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-8 overflow-y-auto space-y-8">
+
+    <!-- MANDATORY TEACHER PROFILE VERIFICATION WIZARD -->
+    <section id="sec-t-onboarding" class="max-w-2xl mx-auto bg-white p-8 rounded-3xl shadow-md border border-amber-200 hidden">
+      <div class="flex items-center justify-between border-b pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-700 px-3 py-1 rounded-full">Faculty Verification</span>
+          <h3 class="text-2xl font-bold text-slate-800 mt-2">Complete Your Faculty Profile</h3>
+          <p class="text-sm text-slate-500 mt-1">Verify your credentials and photo before publishing lectures or grading assignments.</p>
+        </div>
+        <span id="tob-step-badge" class="text-sm font-bold text-indigo-600 bg-indigo-50 px-3.5 py-1.5 rounded-xl">Step 1 of 3</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 my-6">
+        <div id="tbar-step-1" class="h-2 rounded-full bg-indigo-600"></div>
+        <div id="tbar-step-2" class="h-2 rounded-full bg-slate-200"></div>
+        <div id="tbar-step-3" class="h-2 rounded-full bg-slate-200"></div>
+      </div>
+
+      <!-- Step 1 -->
+      <form id="tob-form-1" class="space-y-4">
+        <h4 class="font-bold text-slate-800">Step 1: Contact &amp; Faculty Bio</h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+            <input type="text" id="tob-phone" required placeholder="e.g. 0300-1234567" class="w-full px-4 py-2.5 border rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">City *</label>
+            <input type="text" id="tob-city" required placeholder="e.g. Hyderabad / Lahore" class="w-full px-4 py-2.5 border rounded-xl text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Short Teaching Bio *</label>
+          <textarea id="tob-bio" rows="2" required placeholder="Describe your area of expertise..." class="w-full px-4 py-2.5 border rounded-xl text-sm"></textarea>
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">Save &amp; Continue to Step 2 →</button>
+      </form>
+
+      <!-- Step 2 -->
+      <form id="tob-form-2" class="space-y-4 hidden">
+        <h4 class="font-bold text-slate-800">Step 2: Academic Qualification &amp; Experience</h4>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Highest Qualification *</label>
+          <input type="text" id="tob-qual" required placeholder="e.g. MS Computer Science / PhD" class="w-full px-4 py-2.5 border rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Teaching / Industry Experience *</label>
+          <input type="text" id="tob-exp" required placeholder="e.g. 5 Years University Lecturer" class="w-full px-4 py-2.5 border rounded-xl text-sm" />
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">Save &amp; Continue to Step 3 →</button>
+      </form>
+
+      <!-- Step 3 -->
+      <form id="tob-form-3" class="space-y-4 hidden">
+        <h4 class="font-bold text-slate-800">Step 3: Upload Official Faculty Photo</h4>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Select Profile Image (JPG / PNG) *</label>
+          <input type="file" id="tob-pfp" accept="image/*" required class="w-full px-4 py-2.5 border rounded-xl text-sm bg-slate-50" />
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl transition">Upload Photo &amp; Verify Profile ✓</button>
+      </form>
+    </section>
+
+    <!-- VERIFIED TEACHER WORKSPACE -->
+    <div id="t-verified-workspace" class="space-y-8 hidden">
+
+      <!-- Assigned Courses Overview Banner -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-800">My Assigned Courses</h3>
+            <p class="text-xs text-slate-500">Programs assigned to you by the Admin with category, schedule, and enrolled student counts</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="t-total-students-pill" class="text-xs font-bold bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">0 Total Students</span>
+            <span id="t-assigned-count" class="text-xs font-bold bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">0 Courses</span>
+          </div>
+        </div>
+        <div id="teacher-courses-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Section 1: Lectures -->
+      <section id="sec-lectures" class="space-y-6">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="text-lg font-bold text-slate-800 mb-1">Add New Lecture</h3>
+          <p class="text-xs text-slate-500 mb-4">Provide either a Video URL (YouTube / Drive) OR upload a local video file (Max Size: <strong>500 MB</strong>).</p>
+          <form id="lecture-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="l-course" class="block text-xs font-semibold text-slate-700 mb-1">Assigned Course *</label>
+              <select id="l-course" required class="w-full px-4 py-2 border rounded-xl bg-white text-sm"></select>
+            </div>
+            <div>
+              <label for="l-title" class="block text-xs font-semibold text-slate-700 mb-1">Lecture Title *</label>
+              <input type="text" id="l-title" placeholder="e.g. Lecture 01 - Database Normalization" required class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label for="l-url" class="block text-xs font-semibold text-slate-700 mb-1">External Video URL (Optional if uploading file)</label>
+              <input type="url" id="l-url" placeholder="https://youtube.com/..." class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label for="l-file" class="block text-xs font-semibold text-slate-700 mb-1">Upload Video File (Max 500 MB)</label>
+              <input type="file" id="l-file" accept="video/*" class="w-full px-3 py-1.5 border rounded-xl text-sm bg-slate-50" />
+            </div>
+            <div class="md:col-span-2">
+              <label for="l-desc" class="block text-xs font-semibold text-slate-700 mb-1">Lecture Description / Summary (Optional)</label>
+              <input type="text" id="l-desc" placeholder="Topics covered in this session..." class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <button type="submit" class="md:col-span-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl py-2.5">Publish Lecture</button>
+          </form>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-slate-800">Uploaded Course Lectures</h3>
+              <p class="text-xs text-slate-500">Auto-loaded for your assigned course. Switch using filter if teaching multiple courses.</p>
+            </div>
+            <div class="w-full md:w-72">
+              <label for="view-lec-course" class="block text-xs font-semibold text-slate-600 mb-1">Filter Course</label>
+              <select id="view-lec-course" onchange="loadLectures()" class="w-full px-4 py-2 border rounded-xl bg-white text-sm"></select>
+            </div>
+          </div>
+          <div id="lectures-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- Section 1B: My Students Overview Roster -->
+      <section id="sec-students" class="space-y-6 hidden">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5">
+            <div>
+              <h3 class="text-lg font-bold text-slate-800">My Enrolled Students Roster</h3>
+              <p class="text-xs text-slate-500 mt-0.5">All students enrolled across your assigned courses</p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+              <div class="w-full sm:w-56">
+                <label for="roster-course-filter" class="block text-xs font-semibold text-slate-600 mb-1">Filter by Course</label>
+                <select id="roster-course-filter" onchange="renderTeacherStudentsTable()" class="w-full px-3.5 py-2 border rounded-xl bg-white text-sm">
+                  <option value="all">All Assigned Courses</option>
+                </select>
+              </div>
+              <div class="w-full sm:w-64">
+                <label for="roster-search" class="block text-xs font-semibold text-slate-600 mb-1">Search Student</label>
+                <input type="text" id="roster-search" oninput="renderTeacherStudentsTable()" placeholder="Name, email, or course..." class="w-full px-3.5 py-2 border rounded-xl text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b text-slate-500 text-sm">
+                  <th class="py-3">Student ID</th>
+                  <th class="py-3">Student Name</th>
+                  <th class="py-3">Email</th>
+                  <th class="py-3">Enrolled Course</th>
+                  <th class="py-3">Enrolled Date</th>
+                  <th class="py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-students-table" class="divide-y text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Attendance -->
+      <section id="sec-attendance" class="space-y-6 hidden">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="text-lg font-bold text-slate-800 mb-4">Mark Student Attendance</h3>
+          <form id="att-form" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <label for="a-course" class="block text-xs font-semibold text-slate-700 mb-1">Assigned Course *</label>
+              <select id="a-course" onchange="loadEnrolledStudents()" required class="w-full px-4 py-2 border rounded-xl bg-white text-sm"></select>
+            </div>
+            <div>
+              <label for="a-student" class="block text-xs font-semibold text-slate-700 mb-1">Enrolled Student *</label>
+              <select id="a-student" required class="w-full px-4 py-2 border rounded-xl bg-white text-sm">
+                <option value="">Select Student</option>
+              </select>
+            </div>
+            <div>
+              <label for="a-date" class="block text-xs font-semibold text-slate-700 mb-1">Class Date *</label>
+              <input type="date" id="a-date" required class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label for="a-status" class="block text-xs font-semibold text-slate-700 mb-1">Attendance Status *</label>
+              <select id="a-status" class="w-full px-4 py-2 border rounded-xl bg-white text-sm">
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+              </select>
+            </div>
+            <button type="submit" class="md:col-span-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl py-2.5">Submit Attendance</button>
+          </form>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-4">
+            <h3 class="text-lg font-bold text-slate-800">Attendance Sheet</h3>
+            <div class="w-full md:w-72">
+              <label for="view-att-course" class="block text-xs font-semibold text-slate-600 mb-1">Filter Course</label>
+              <select id="view-att-course" onchange="loadAttendance()" class="w-full px-4 py-2 border rounded-xl bg-white text-sm"></select>
+            </div>
+          </div>
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b text-slate-500 text-sm">
+                <th class="py-3">Student</th>
+                <th class="py-3">Date</th>
+                <th class="py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="att-table" class="divide-y text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 3: Assignments & Grading -->
+      <section id="sec-assignments" class="space-y-6 hidden">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="text-lg font-bold text-slate-800 mb-4">Create New Assignment</h3>
+          <form id="assignment-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="as-course" class="block text-xs font-semibold text-slate-700 mb-1">Assigned Course *</label>
+              <select id="as-course" required class="w-full px-4 py-2 border rounded-xl bg-white text-sm"></select>
+            </div>
+            <div>
+              <label for="as-title" class="block text-xs font-semibold text-slate-700 mb-1">Assignment Title *</label>
+              <input type="text" id="as-title" placeholder="e.g. Assignment 01 - ER Diagram" required class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label for="as-due" class="block text-xs font-semibold text-slate-700 mb-1">Submission Due Date *</label>
+              <input type="date" id="as-due" required class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label for="as-marks" class="block text-xs font-semibold text-slate-700 mb-1">Total Marks *</label>
+              <input type="number" id="as-marks" placeholder="e.g. 100" required class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div class="md:col-span-2">
+              <label for="as-desc" class="block text-xs font-semibold text-slate-700 mb-1">Assignment Instructions / Questions *</label>
+              <textarea id="as-desc" rows="2" placeholder="Write clear instructions for students..." required class="w-full px-4 py-2 border rounded-xl text-sm"></textarea>
+            </div>
+            <button type="submit" class="md:col-span-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl py-2.5">Publish Assignment</button>
+          </form>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-4">
+            <h3 class="text-lg font-bold text-slate-800">Course Assignments &amp; Submissions</h3>
+            <div class="w-full md:w-72">
+              <label for="view-as-course" class="block text-xs font-semibold text-slate-600 mb-1">Filter Course</label>
+              <select id="view-as-course" onchange="loadTeacherAssignments()" class="w-full px-4 py-2 border rounded-xl bg-white text-sm"></select>
+            </div>
+          </div>
+          <div id="teacher-assignments-list" class="space-y-4"></div>
+        </div>
+
+        <!-- Submissions & Grading Panel -->
+        <div id="submissions-panel" class="bg-white p-6 rounded-2xl shadow-sm border border-indigo-200 hidden">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <h3 id="sub-panel-title" class="text-lg font-bold text-slate-800">Student Submissions</h3>
+              <p id="sub-panel-subtitle" class="text-xs text-slate-500"></p>
+            </div>
+            <button onclick="document.getElementById('submissions-panel').classList.add('hidden')" class="text-xs text-slate-500 hover:text-slate-800 px-3 py-1 rounded-lg border">Close</button>
+          </div>
+          <div id="submissions-list" class="space-y-4"></div>
+        </div>
+      </section>
+
+      <!-- Section 4: Verified Faculty Profile & Edit Form -->
+      <section id="sec-profile" class="space-y-6 hidden">
+        <h3 class="text-2xl font-bold text-slate-800">My Faculty Profile &amp; Update Settings</h3>
+
+        <div id="t-profile-card" class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 max-w-3xl"></div>
+
+        <div id="t-profile-edit-card" class="bg-white p-8 rounded-2xl shadow-sm border border-indigo-200 max-w-3xl hidden">
+          <div class="flex justify-between items-center border-b pb-3 mb-5">
+            <h4 class="text-lg font-bold text-slate-800">Edit Faculty Profile</h4>
+            <button type="button" onclick="toggleTeacherEdit(false)" class="text-xs text-slate-500 hover:text-slate-800 px-3 py-1 border rounded-lg">Cancel</button>
+          </div>
+          <form id="teacher-edit-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+              <input type="text" id="edit-t-name" required class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+              <input type="text" id="edit-t-phone" required class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">City *</label>
+              <input type="text" id="edit-t-city" required class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Highest Qualification *</label>
+              <input type="text" id="edit-t-qual" required class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Teaching / Industry Experience *</label>
+              <input type="text" id="edit-t-exp" required class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Faculty Bio *</label>
+              <textarea id="edit-t-bio" rows="2" required class="w-full px-4 py-2 border rounded-xl text-sm"></textarea>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Update Profile Photo (Optional - JPG/PNG)</label>
+              <input type="file" id="edit-t-pfp" accept="image/*" class="w-full px-4 py-2 border rounded-xl text-sm bg-slate-50" />
+            </div>
+            <button type="submit" class="md:col-span-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl transition">
+              Save Updated Faculty Profile ✓
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    checkAuth("teacher");
+    let currentTeacher = null;
+    let cachedTeacherStudents = [];
+    let studentNameMap = {};
+    const MAX_VIDEO_BYTES = 500 * 1024 * 1024; // 500 MB
+
+    document.getElementById("a-date").valueAsDate = new Date();
+
+    function showSection(name) {
+      if (!currentTeacher || !currentTeacher.is_verified) {
+        showToast("Please complete your faculty verification first!", true);
+        return;
+      }
+      ["lectures", "students", "attendance", "assignments", "profile"].forEach(s => {
+        document.getElementById(`sec-${s}`).classList.toggle("hidden", s !== name);
+        const navBtn = document.getElementById(`nav-${s}`);
+        if (s === name) {
+          navBtn.classList.add("bg-indigo-900", "text-white", "font-medium");
+          navBtn.classList.remove("text-indigo-200");
+        } else {
+          navBtn.classList.remove("bg-indigo-900", "text-white", "font-medium");
+          navBtn.classList.add("text-indigo-200");
+        }
+      });
+    }
+
+    function toggleTeacherEdit(showEdit) {
+      document.getElementById("t-profile-edit-card").classList.toggle("hidden", !showEdit);
+      if (showEdit && currentTeacher) {
+        document.getElementById("edit-t-name").value = currentTeacher.name || "";
+        document.getElementById("edit-t-phone").value = currentTeacher.phone || "";
+        document.getElementById("edit-t-city").value = currentTeacher.city || "";
+        document.getElementById("edit-t-qual").value = currentTeacher.qualification || "";
+        document.getElementById("edit-t-exp").value = currentTeacher.experience || "";
+        document.getElementById("edit-t-bio").value = currentTeacher.bio || "";
+      }
+    }
+
+    function renderTeacherOnboarding(user) {
+      document.getElementById("t-sidebar-name").innerText = user.name;
+      if (user.profile_pic) {
+        document.getElementById("t-sidebar-pfp").src = `${API_URL}${user.profile_pic}`;
+      }
+
+      if (user.is_verified) {
+        document.getElementById("t-sidebar-status").innerText = "Verified Faculty ✓";
+        document.getElementById("t-sidebar-status").className = "text-[11px] font-semibold text-emerald-300";
+        document.getElementById("sec-t-onboarding").classList.add("hidden");
+        document.getElementById("t-verified-workspace").classList.remove("hidden");
+
+        document.getElementById("t-profile-card").innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-6">
+            <div class="flex items-center gap-5">
+              <img src="${user.profile_pic ? API_URL + user.profile_pic : 'https://ui-avatars.com/api/?name=' + encodeURIComponent(user.name)}" class="w-20 h-20 rounded-2xl object-cover border-2 border-indigo-500" />
+              <div>
+                <span class="text-xs font-bold bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">Verified Faculty ✓</span>
+                <h4 class="text-xl font-bold text-slate-800 mt-2">${user.name}</h4>
+                <p class="text-sm text-slate-500">${user.email}</p>
+              </div>
+            </div>
+            <button onclick="toggleTeacherEdit(true)" class="self-start sm:self-center bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">
+              Edit Faculty Profile
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-6 text-sm">
+            <div><span class="text-slate-400 block text-xs">Qualification</span><strong class="text-slate-800">${user.qualification || "-"}</strong></div>
+            <div><span class="text-slate-400 block text-xs">Experience</span><strong class="text-slate-800">${user.experience || "-"}</strong></div>
+            <div><span class="text-slate-400 block text-xs">Phone Number</span><strong class="text-slate-800">${user.phone || "-"}</strong></div>
+            <div><span class="text-slate-400 block text-xs">City</span><strong class="text-slate-800">${user.city || "-"}</strong></div>
+            <div class="md:col-span-2"><span class="text-slate-400 block text-xs">Faculty Bio</span><p class="text-slate-700 mt-1">${user.bio || "-"}</p></div>
+          </div>
+        `;
+        return true;
+      }
+
+      document.getElementById("t-sidebar-status").innerText = "Unverified Profile ⚠";
+      document.getElementById("t-verified-workspace").classList.add("hidden");
+      document.getElementById("sec-t-onboarding").classList.remove("hidden");
+
+      const step = user.on_boarding || 1;
+      document.getElementById("tob-step-badge").innerText = `Step ${Math.min(step, 3)} of 3`;
+
+      document.getElementById("tob-form-1").classList.toggle("hidden", step !== 1);
+      document.getElementById("tob-form-2").classList.toggle("hidden", step !== 2);
+      document.getElementById("tob-form-3").classList.toggle("hidden", step < 3);
+
+      document.getElementById("tbar-step-1").className = step >= 1 ? "h-2 rounded-full bg-indigo-600" : "h-2 rounded-full bg-slate-200";
+      document.getElementById("tbar-step-2").className = step >= 2 ? "h-2 rounded-full bg-indigo-600" : "h-2 rounded-full bg-slate-200";
+      document.getElementById("tbar-step-3").className = step >= 3 ? "h-2 rounded-full bg-emerald-600" : "h-2 rounded-full bg-slate-200";
+      return false;
+    }
+
+    // Update Teacher Profile
+    document.getElementById("teacher-edit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData();
+      formData.append("name", document.getElementById("edit-t-name").value);
+      formData.append("phone", document.getElementById("edit-t-phone").value);
+      formData.append("city", document.getElementById("edit-t-city").value);
+      formData.append("qualification", document.getElementById("edit-t-qual").value);
+      formData.append("experience", document.getElementById("edit-t-exp").value);
+      formData.append("bio", document.getElementById("edit-t-bio").value);
+
+      const pfpFile = document.getElementById("edit-t-pfp").files[0];
+      if (pfpFile) formData.append("pfp", pfpFile);
+
+      try {
+        currentTeacher = await apiRequest("/profile/teacher", "PUT", formData, true);
+        showToast("Faculty profile updated successfully!");
+        toggleTeacherEdit(false);
+        renderTeacherOnboarding(currentTeacher);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById("tob-form-1").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        currentTeacher = await apiRequest("/onboarding/teacher/step1", "PUT", {
+          phone: document.getElementById("tob-phone").value,
+          city: document.getElementById("tob-city").value,
+          bio: document.getElementById("tob-bio").value
+        });
+        showToast("Step 1 saved!");
+        renderTeacherOnboarding(currentTeacher);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById("tob-form-2").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        currentTeacher = await apiRequest("/onboarding/teacher/step2", "PUT", {
+          qualification: document.getElementById("tob-qual").value,
+          experience: document.getElementById("tob-exp").value
+        });
+        showToast("Step 2 saved!");
+        renderTeacherOnboarding(currentTeacher);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById("tob-form-3").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = document.getElementById("tob-pfp").files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        currentTeacher = await apiRequest("/onboarding/pfp", "POST", formData, true);
+        showToast("Faculty Profile Verified!");
+        bootTeacherPortal();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    function renderTeacherStudentsTable() {
+      const courseFilter = document.getElementById("roster-course-filter").value;
+      const query = document.getElementById("roster-search").value.toLowerCase().trim();
+      const tbody = document.getElementById("teacher-students-table");
+      tbody.innerHTML = "";
+
+      const filtered = cachedTeacherStudents.filter(row => {
+        const matchesCourse = courseFilter === "all" || String(row.course_id) === courseFilter;
+        const matchesQuery =
+          (row.student_name || "").toLowerCase().includes(query) ||
+          (row.student_email || "").toLowerCase().includes(query) ||
+          (row.course_title || "").toLowerCase().includes(query);
+        return matchesCourse && matchesQuery;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No enrolled students found for the selected filter.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(row => {
+        const isActive = (row.enrollment_status || "Active").toLowerCase() === "active";
+        tbody.innerHTML += `
+          <tr>
+            <td class="py-3 font-medium text-slate-500">#${row.student_id}</td>
+            <td class="py-3 font-semibold text-slate-800">${row.student_name}</td>
+            <td class="py-3 text-slate-500">${row.student_email}</td>
+            <td class="py-3">
+              <span class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">${row.course_title}</span>
+            </td>
+            <td class="py-3 text-slate-500">${row.enrolled_at || "-"}</td>
+            <td class="py-3">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${
+                isActive ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"
+              }">${row.enrollment_status || "Active"}</span>
+            </td>
+          </tr>`;
+      });
+    }
+
+    async function initTeacher() {
+      try {
+        const [courses, roster] = await Promise.all([
+          apiRequest("/teacher/courses"),
+          apiRequest("/teacher/students/overview")
+        ]);
+
+        cachedTeacherStudents = roster || [];
+        studentNameMap = Object.fromEntries(cachedTeacherStudents.map(r => [r.student_id, r.student_name]));
+
+        const uniqueStudentIds = new Set(cachedTeacherStudents.map(r => r.student_id));
+        document.getElementById("t-students-badge").innerText = uniqueStudentIds.size;
+        document.getElementById("t-total-students-pill").innerText = `${uniqueStudentIds.size} Unique Student${uniqueStudentIds.size === 1 ? "" : "s"}`;
+
+        const selects = ["l-course", "view-lec-course", "a-course", "view-att-course", "as-course", "view-as-course"];
+        const rosterCourseFilter = document.getElementById("roster-course-filter");
+        const cardsContainer = document.getElementById("teacher-courses-cards");
+        document.getElementById("t-assigned-count").innerText = `${courses.length} Course${courses.length === 1 ? "" : "s"}`;
+
+        if (courses.length === 0) {
+          selects.forEach(id => {
+            document.getElementById(id).innerHTML = `<option value="">No Courses Assigned Yet</option>`;
+          });
+          rosterCourseFilter.innerHTML = `<option value="all">All Assigned Courses</option>`;
+          cardsContainer.innerHTML = `<p class="md:col-span-3 text-sm text-slate-400">No courses have been assigned to you yet.</p>`;
+          renderTeacherStudentsTable();
+          return;
+        }
+
+        // Render Assigned Course Cards with Category, Duration & Live Student Count
+        cardsContainer.innerHTML = courses.map(c => {
+          const categoryBadge = c.category || "General";
+          const durationText = (c.start_date && c.end_date) ? `${c.start_date} → ${c.end_date}` : "Schedule TBA";
+          const enrolledInCourse = cachedTeacherStudents.filter(r => r.course_id === c.id).length;
+
+          return `
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">${categoryBadge}</span>
+                  <span class="text-[11px] font-bold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">${enrolledInCourse} Student${enrolledInCourse === 1 ? "" : "s"}</span>
+                </div>
+                <h4 class="font-bold text-slate-800 mt-2">${c.title} <span class="text-xs font-mono font-normal text-slate-400">#${c.id}</span></h4>
+                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${c.description}</p>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-200 text-xs text-slate-500 space-y-1">
+                <p>Schedule: <span class="font-medium text-slate-700">${c.days}</span> · ${c.time}</p>
+                <p>Duration: <span class="font-medium text-indigo-600">${durationText}</span></p>
+              </div>
+            </div>`;
+        }).join("");
+
+        // Auto-populate dropdowns across all tabs
+        const optionsHtml = courses.map(c => `<option value="${c.id}">[${c.category || "General"}] ${c.title} (ID: ${c.id})</option>`).join("");
+        selects.forEach(id => {
+          document.getElementById(id).innerHTML = optionsHtml;
+        });
+
+        rosterCourseFilter.innerHTML = `<option value="all">All Assigned Courses (${courses.length})</option>` +
+          courses.map(c => `<option value="${c.id}">${c.title}</option>`).join("");
+
+        renderTeacherStudentsTable();
+        loadLectures();
+        loadEnrolledStudents();
+        loadTeacherAssignments();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function loadEnrolledStudents() {
+      const courseId = document.getElementById("a-course").value;
+      const studentSelect = document.getElementById("a-student");
+      if (!courseId) return;
+
+      try {
+        const students = await apiRequest(`/courses/${courseId}/students`);
+        if (students.length === 0) {
+          studentSelect.innerHTML = `<option value="">No students enrolled yet</option>`;
+        } else {
+          studentSelect.innerHTML = students.map(s => {
+            studentNameMap[s.id] = s.name;
+            return `<option value="${s.id}">${s.name} (ID: ${s.id})</option>`;
+          }).join("");
+        }
+
+        document.getElementById("view-att-course").value = courseId;
+        loadAttendance();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    // Immediate client-side 500MB file size check
+    document.getElementById("l-file").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (file && file.size > MAX_VIDEO_BYTES) {
+        showToast("Video exceeds 500 MB max limit", true);
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("lecture-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const courseId = document.getElementById("l-course").value;
+      const title = document.getElementById("l-title").value.trim();
+      const videoUrl = document.getElementById("l-url").value.trim();
+      const videoFile = document.getElementById("l-file").files[0];
+      const desc = document.getElementById("l-desc").value.trim();
+
+      if (!courseId) {
+        showToast("No course assigned!", true);
+        return;
+      }
+      if (!videoUrl && !videoFile) {
+        showToast("Please provide either a Video URL or upload a video file!", true);
+        return;
+      }
+      if (videoFile && videoFile.size > MAX_VIDEO_BYTES) {
+        showToast("Video exceeds 500 MB max limit", true);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("course_id", courseId);
+      formData.append("title", title);
+      if (desc) formData.append("description", desc);
+      if (videoUrl) formData.append("video_url", videoUrl);
+      if (videoFile) formData.append("video_file", videoFile);
+
+      try {
+        await apiRequest("/lectures", "POST", formData, true);
+        showToast("Lecture published successfully!");
+        e.target.reset();
+        document.getElementById("l-course").value = courseId;
+        document.getElementById("view-lec-course").value = courseId;
+        loadLectures();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    async function loadLectures() {
+      const courseId = document.getElementById("view-lec-course").value;
+      const list = document.getElementById("lectures-list");
+      if (!courseId) return;
+      try {
+        const lectures = await apiRequest(`/courses/${courseId}/lectures`);
+        list.innerHTML = lectures.length ? "" : `<p class="text-sm text-slate-400">No lectures uploaded yet.</p>`;
+        lectures.forEach(l => {
+          const watchHref = l.video_file ? `${API_URL}${l.video_file}` : l.video_url;
+          list.innerHTML += `
+            <div class="p-4 border rounded-xl flex justify-between items-center bg-slate-50">
+              <div>
+                <h4 class="font-bold text-slate-800">${l.title}</h4>
+                <p class="text-sm text-slate-500">${l.description || "No description"}</p>
+              </div>
+              <a href="${watchHref}" target="_blank" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-4 py-2 rounded-lg">Watch Video</a>
+            </div>`;
+        });
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    document.getElementById("att-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const courseId = parseInt(document.getElementById("a-course").value);
+      const studentId = parseInt(document.getElementById("a-student").value);
+      const attDate = document.getElementById("a-date").value;
+      const status = document.getElementById("a-status").value;
+
+      if (isNaN(courseId) || isNaN(studentId)) {
+        showToast("Please select a valid enrolled student!", true);
+        return;
+      }
+
+      try {
+        await apiRequest("/attendance", "POST", {
+          course_id: courseId,
+          student_id: studentId,
+          date: attDate || null,
+          status: status
+        });
+        showToast("Attendance saved!");
+        loadAttendance();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    async function loadAttendance() {
+      const courseId = document.getElementById("view-att-course").value;
+      const tbody = document.getElementById("att-table");
+      if (!courseId) return;
+      try {
+        const records = await apiRequest(`/courses/${courseId}/attendance`);
+        tbody.innerHTML = records.length ? "" : `<tr><td colspan="3" class="py-3 text-slate-400">No attendance marked yet.</td></tr>`;
+        records.forEach(r => {
+          const sName = studentNameMap[r.student_id] ? `${studentNameMap[r.student_id]} (#${r.student_id})` : `Student #${r.student_id}`;
+          tbody.innerHTML += `
+            <tr>
+              <td class="py-3 font-medium text-slate-800">${sName}</td>
+              <td class="py-3 text-slate-600">${r.date}</td>
+              <td class="py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${
+                r.status === 'Present' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+              }">${r.status}</span></td>
+            </tr>`;
+        });
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    document.getElementById("assignment-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const courseId = parseInt(document.getElementById("as-course").value);
+      if (isNaN(courseId)) {
+        showToast("No course assigned!", true);
+        return;
+      }
+      try {
+        await apiRequest("/assignments", "POST", {
+          course_id: courseId,
+          title: document.getElementById("as-title").value,
+          description: document.getElementById("as-desc").value,
+          due_date: document.getElementById("as-due").value,
+          total_marks: parseFloat(document.getElementById("as-marks").value)
+        });
+        showToast("Assignment created!");
+        document.getElementById("as-title").value = "";
+        document.getElementById("as-desc").value = "";
+        document.getElementById("as-marks").value = "";
+        document.getElementById("view-as-course").value = courseId;
+        loadTeacherAssignments();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    async function loadTeacherAssignments() {
+      const courseId = document.getElementById("view-as-course").value;
+      const container = document.getElementById("teacher-assignments-list");
+      document.getElementById("submissions-panel").classList.add("hidden");
+      if (!courseId) return;
+
+      try {
+        const assignments = await apiRequest(`/courses/${courseId}/assignments`);
+        container.innerHTML = assignments.length ? "" : `<p class="text-sm text-slate-400">No assignments created for this course yet.</p>`;
+        assignments.forEach(a => {
+          const safeTitle = a.title.replace(/'/g, "\\'");
+          container.innerHTML += `
+            <div class="p-4 border rounded-xl bg-slate-50 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h4 class="font-bold text-slate-800">${a.title}</h4>
+                  <span class="text-xs bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full font-semibold">Max Marks: ${a.total_marks}</span>
+                </div>
+                <p class="text-sm text-slate-600 mt-1">${a.description}</p>
+                <p class="text-xs text-slate-400 mt-1">Due Date: ${a.due_date}</p>
+              </div>
+              <button onclick="viewSubmissions(${a.id}, '${safeTitle}', ${a.total_marks})" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shrink-0">
+                View &amp; Grade Submissions
+              </button>
+            </div>`;
+        });
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function viewSubmissions(assignmentId, title, totalMarks) {
+      const panel = document.getElementById("submissions-panel");
+      const list = document.getElementById("submissions-list");
+      document.getElementById("sub-panel-title").innerText = `Submissions: ${title}`;
+      document.getElementById("sub-panel-subtitle").innerText = `Total Marks: ${totalMarks}`;
+      panel.classList.remove("hidden");
+
+      try {
+        const submissions = await apiRequest(`/assignments/${assignmentId}/submissions`);
+        if (!submissions.length) {
+          list.innerHTML = `<p class="text-sm text-slate-400">No students have submitted this assignment yet.</p>`;
+          return;
+        }
+
+        list.innerHTML = "";
+        submissions.forEach(sub => {
+          const isGraded = sub.obtained_marks !== null && sub.obtained_marks !== undefined;
+          const sDisplay = studentNameMap[sub.student_id] ? `${studentNameMap[sub.student_id]} (#${sub.student_id})` : `Student #${sub.student_id}`;
+          list.innerHTML += `
+            <div class="p-4 border rounded-xl bg-slate-50 space-y-3">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <div>
+                  <span class="font-bold text-slate-800">${sDisplay}</span>
+                  <span class="text-xs text-slate-400 ml-2">Submitted: ${new Date(sub.submitted_at).toLocaleString()}</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${
+                  isGraded ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"
+                }">
+                  ${isGraded ? `Graded: ${sub.obtained_marks} / ${totalMarks}` : "Pending Grading"}
+                </span>
+              </div>
+
+              ${sub.submission_text ? `<p class="text-sm text-slate-700 bg-white p-3 rounded-lg border">${sub.submission_text}</p>` : ""}
+              ${sub.submission_file ? `<a href="${API_URL}${sub.submission_file}" target="_blank" class="inline-block text-xs font-semibold text-indigo-600 hover:underline">Download Attached File ↗</a>` : ""}
+
+              <form onsubmit="gradeSubmission(event, ${sub.id}, ${assignmentId}, '${title.replace(/'/g, "\\'")}', ${totalMarks})" class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2 border-t items-end">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Obtained Marks (0-${totalMarks}) *</label>
+                  <input type="number" step="0.5" min="0" max="${totalMarks}" id="marks-${sub.id}" value="${isGraded ? sub.obtained_marks : ""}" placeholder="e.g. 85" required class="w-full px-3 py-1.5 border rounded-lg text-sm" />
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Teacher Remarks (Optional)</label>
+                  <input type="text" id="remarks-${sub.id}" value="${sub.remarks || ""}" placeholder="Good work / Needs improvement..." class="w-full px-3 py-1.5 border rounded-lg text-sm" />
+                </div>
+                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 rounded-lg">Save Grade</button>
+              </form>
+            </div>`;
+        });
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function gradeSubmission(e, submissionId, assignmentId, title, totalMarks) {
+      e.preventDefault();
+      const marks = parseFloat(document.getElementById(`marks-${submissionId}`).value);
+      const remarks = document.getElementById(`remarks-${submissionId}`).value.trim();
+
+      try {
+        await apiRequest(`/submissions/${submissionId}/grade`, "PATCH", {
+          obtained_marks: marks,
+          remarks: remarks || null
+        });
+        showToast("Submission graded!");
+        viewSubmissions(assignmentId, title, totalMarks);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function bootTeacherPortal() {
+      try {
+        currentTeacher = await apiRequest("/me");
+        const isVerified = renderTeacherOnboarding(currentTeacher);
+        if (isVerified) {
+          initTeacher();
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    bootTeacherPortal();
+  </script>
+</body>
+</html>

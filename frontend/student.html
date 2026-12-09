@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Portal | EDU-PRO LMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex">
+
+  <!-- Sidebar -->
+  <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between p-6">
+    <div>
+      <h2 class="text-xl font-bold text-emerald-400">EDU-PRO LMS</h2>
+      <span class="inline-block mt-1 text-xs bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full">Student Portal</span>
+
+      <!-- Student Mini Profile Badge -->
+      <div class="mt-6 p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center gap-3">
+        <img id="sidebar-pfp" src="https://ui-avatars.com/api/?name=Student&background=10b981&color=fff" alt="Profile" class="w-10 h-10 rounded-full object-cover border border-emerald-400" />
+        <div class="overflow-hidden">
+          <p id="sidebar-name" class="text-sm font-bold text-white truncate">Loading...</p>
+          <span id="sidebar-status" class="text-[11px] font-semibold text-amber-400">Checking Status...</span>
+        </div>
+      </div>
+
+      <nav class="mt-6 space-y-2">
+        <button onclick="showSection('catalog')" id="nav-catalog" class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-800 text-white font-medium transition">
+          <span>Course Catalog</span>
+          <span id="enrolled-badge" class="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-semibold">0</span>
+        </button>
+        <button onclick="showSection('mylearning')" id="nav-mylearning" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-slate-800 text-slate-300 transition">My Lectures</button>
+        <button onclick="showSection('assignments')" id="nav-assignments" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-slate-800 text-slate-300 transition">Assignments &amp; Marks</button>
+        <button onclick="showSection('attendance')" id="nav-attendance" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-slate-800 text-slate-300 transition">My Attendance</button>
+        <button onclick="showSection('fees')" id="nav-fees" class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl hover:bg-slate-800 text-slate-300 transition">
+          <span>My Fee Challans</span>
+          <span id="student-unpaid-badge" class="hidden text-xs bg-rose-600 text-white px-2 py-0.5 rounded-full font-bold">0</span>
+        </button>
+        <button onclick="showSection('profile')" id="nav-profile" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-slate-800 text-slate-300 transition">My Profile &amp; Edit</button>
+      </nav>
+    </div>
+
+    <div class="space-y-2">
+      <a href="index.html" class="block w-full text-center bg-slate-800 hover:bg-slate-700 py-2 rounded-xl text-xs font-medium text-slate-300 transition">← Public Home</a>
+      <button onclick="logout()" class="w-full bg-rose-600 hover:bg-rose-700 py-2.5 rounded-xl font-medium transition">Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-8 overflow-y-auto">
+
+    <!-- MANDATORY ONBOARDING / PROFILE VERIFICATION WIZARD -->
+    <section id="sec-onboarding" class="max-w-2xl mx-auto bg-white p-8 rounded-3xl shadow-md border border-amber-200 hidden">
+      <div class="flex items-center justify-between border-b pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-700 px-3 py-1 rounded-full">Action Required</span>
+          <h3 class="text-2xl font-bold text-slate-800 mt-2">Complete Profile Verification</h3>
+          <p class="text-sm text-slate-500 mt-1">Verify your personal, academic, and photo details to unlock course enrollment.</p>
+        </div>
+        <span id="ob-step-badge" class="text-sm font-bold text-indigo-600 bg-indigo-50 px-3.5 py-1.5 rounded-xl">Step 1 of 3</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 my-6">
+        <div id="bar-step-1" class="h-2 rounded-full bg-indigo-600"></div>
+        <div id="bar-step-2" class="h-2 rounded-full bg-slate-200"></div>
+        <div id="bar-step-3" class="h-2 rounded-full bg-slate-200"></div>
+      </div>
+
+      <!-- Step 1 Form -->
+      <form id="ob-form-1" class="space-y-4">
+        <h4 class="font-bold text-slate-800">Step 1: Personal &amp; Guardian Details</h4>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Father's / Guardian Full Name *</label>
+          <input type="text" id="ob-father" required placeholder="e.g. Muhammad Ahmed" class="w-full px-4 py-2.5 border rounded-xl text-sm" />
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Phone Number *</label>
+            <input type="text" id="ob-phone" required placeholder="e.g. 0300-1234567" class="w-full px-4 py-2.5 border rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Current City *</label>
+            <input type="text" id="ob-city" required placeholder="e.g. Hyderabad / Karachi" class="w-full px-4 py-2.5 border rounded-xl text-sm" />
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">Save &amp; Continue to Step 2 →</button>
+      </form>
+
+      <!-- Step 2 Form -->
+      <form id="ob-form-2" class="space-y-4 hidden">
+        <h4 class="font-bold text-slate-800">Step 2: Academic Background</h4>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Highest Qualification / Current Degree *</label>
+          <input type="text" id="ob-edu" required placeholder="e.g. BS Computer Science / Intermediate" class="w-full px-4 py-2.5 border rounded-xl text-sm" />
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">Save &amp; Continue to Step 3 →</button>
+      </form>
+
+      <!-- Step 3 Form -->
+      <form id="ob-form-3" class="space-y-4 hidden">
+        <h4 class="font-bold text-slate-800">Step 3: Profile Photo Verification</h4>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Clear Profile Picture (JPG / PNG) *</label>
+          <input type="file" id="ob-pfp" accept="image/*" required class="w-full px-4 py-2.5 border rounded-xl text-sm bg-slate-50" />
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl transition">Upload Photo &amp; Complete Verification ✓</button>
+      </form>
+    </section>
+
+    <!-- VERIFIED PORTAL WORKSPACE -->
+    <div id="verified-workspace" class="space-y-8 hidden">
+
+      <!-- Top Student KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Enrolled Courses</p>
+          <h3 id="kpi-enrolled" class="text-3xl font-bold text-emerald-600 mt-1">0</h3>
+          <p id="kpi-available" class="text-xs text-slate-500 mt-1">0 Available in Catalog</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Attendance Records</p>
+          <h3 id="kpi-att-rate" class="text-3xl font-bold text-indigo-600 mt-1">0%</h3>
+          <p id="kpi-att-detail" class="text-xs text-slate-500 mt-1">0 Present / 0 Total</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Submissions</p>
+          <h3 id="kpi-submissions" class="text-3xl font-bold text-slate-800 mt-1">0</h3>
+          <p id="kpi-graded" class="text-xs text-slate-500 mt-1">0 Graded by Faculty</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pending Fee Challans</p>
+          <h3 id="kpi-unpaid-fees" class="text-3xl font-bold text-rose-600 mt-1">0</h3>
+          <p id="kpi-paid-fees" class="text-xs text-slate-500 mt-1">0 Paid Challans</p>
+        </div>
+      </div>
+
+      <!-- My Enrolled Courses Strip -->
+      <div id="my-enrolled-strip" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hidden">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-800">My Active Enrollments</h3>
+            <p class="text-xs text-slate-500">Quick access to your enrolled courses, lectures, and assignments</p>
+          </div>
+          <span id="my-enrolled-count-pill" class="text-xs font-bold bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">0 Courses</span>
+        </div>
+        <div id="my-enrolled-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Section 1: Course Catalog -->
+      <section id="sec-catalog" class="space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+          <div>
+            <h3 class="text-2xl font-bold text-slate-800">Available Course Catalog</h3>
+            <p class="text-xs text-slate-500 mt-1">Explore programs by category or search by course title</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+            <div>
+              <label for="student-category-filter" class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+              <select id="student-category-filter" onchange="fetchFilteredCatalog()" class="w-full sm:w-44 px-3 py-2 border rounded-xl bg-white text-sm">
+                <option value="all">All Categories</option>
+              </select>
+            </div>
+            <div>
+              <label for="student-course-search" class="block text-xs font-semibold text-slate-600 mb-1">Search Courses</label>
+              <input type="text" id="student-course-search" oninput="debouncedCatalogSearch()" placeholder="Search title..." class="w-full sm:w-64 px-4 py-2 border rounded-xl text-sm bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- Section 2: My Lectures & Course Progress -->
+      <section id="sec-mylearning" class="space-y-6 hidden">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <h3 class="text-2xl font-bold text-slate-800">My Course Lectures</h3>
+            <p class="text-xs text-slate-500 mt-1">Your enrolled course is selected automatically. Switch courses using the filter if enrolled in multiple.</p>
+          </div>
+          <div class="w-full md:w-72">
+            <label for="my-course-select" class="block text-xs font-semibold text-slate-600 mb-1">Filter Enrolled Course</label>
+            <select id="my-course-select" onchange="loadStudentLectures()" class="w-full px-4 py-2 border rounded-xl bg-white text-sm font-medium"></select>
+          </div>
+        </div>
+
+        <div id="course-progress-card" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 hidden">
+          <div class="flex justify-between items-center text-sm mb-2">
+            <span class="font-semibold text-slate-700">Course Completion Progress</span>
+            <span id="progress-label" class="font-bold text-emerald-600">0% (0/0)</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-2.5">
+            <div id="progress-bar" class="bg-emerald-600 h-2.5 rounded-full transition-all" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="student-lectures" class="space-y-4"></div>
+      </section>
+
+      <!-- Section 3: Assignments & Graded Marks -->
+      <section id="sec-assignments" class="space-y-6 hidden">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <h3 class="text-2xl font-bold text-slate-800">Course Assignments &amp; Graded Marks</h3>
+            <p class="text-xs text-slate-500 mt-1">View assignments, upload work, and inspect teacher marks &amp; remarks.</p>
+          </div>
+          <div class="w-full md:w-72">
+            <label for="my-as-course-select" class="block text-xs font-semibold text-slate-600 mb-1">Filter Enrolled Course</label>
+            <select id="my-as-course-select" onchange="loadStudentAssignments()" class="w-full px-4 py-2 border rounded-xl bg-white text-sm font-medium"></select>
+          </div>
+        </div>
+        <div id="student-assignments-list" class="space-y-4"></div>
+      </section>
+
+      <!-- Section 4: Attendance & Exam Eligibility Summary -->
+      <section id="sec-attendance" class="space-y-6 hidden">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <h3 class="text-2xl font-bold text-slate-800">My Attendance &amp; Exam Eligibility</h3>
+            <p class="text-xs text-slate-500 mt-1">Minimum 75% attendance is required for exam eligibility.</p>
+          </div>
+          <div class="w-full md:w-72">
+            <label for="att-course-filter" class="block text-xs font-semibold text-slate-600 mb-1">Filter Enrolled Course</label>
+            <select id="att-course-filter" onchange="loadAttendanceSummary()" class="w-full px-4 py-2 border rounded-xl bg-white text-sm font-medium"></select>
+          </div>
+        </div>
+
+        <div id="att-summary-card" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hidden">
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-4 items-center">
+            <div>
+              <p class="text-xs text-slate-500">Total Classes</p>
+              <h4 id="sum-total" class="text-2xl font-bold text-slate-800">0</h4>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500">Present</p>
+              <h4 id="sum-present" class="text-2xl font-bold text-emerald-600">0</h4>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500">Absent</p>
+              <h4 id="sum-absent" class="text-2xl font-bold text-rose-600">0</h4>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500">Percentage</p>
+              <h4 id="sum-percent" class="text-2xl font-bold text-indigo-600">0%</h4>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 mb-1">Exam Eligibility (75%)</p>
+              <span id="sum-badge" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b text-slate-500 text-sm">
+                <th class="py-3">Course</th>
+                <th class="py-3">Date</th>
+                <th class="py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="student-att-table" class="divide-y text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 5: Fees / Challans -->
+      <section id="sec-fees" class="space-y-6 hidden">
+        <div>
+          <h3 class="text-2xl font-bold text-slate-800">My Fee Challans</h3>
+          <p class="text-sm text-slate-500 mt-1">Show your Challan Number at the Admin office to verify your fee payment.</p>
+        </div>
+        <div id="student-fees-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+      </section>
+
+      <!-- Section 6: Verified Student Profile & Update Form -->
+      <section id="sec-profile" class="space-y-6 hidden">
+        <h3 class="text-2xl font-bold text-slate-800">My Profile &amp; Update Settings</h3>
+
+        <!-- View Card -->
+        <div id="profile-details-card" class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 max-w-3xl"></div>
+
+        <!-- Edit Form -->
+        <div id="profile-edit-card" class="bg-white p-8 rounded-2xl shadow-sm border border-indigo-200 max-w-3xl hidden">
+          <div class="flex justify-between items-center border-b pb-3 mb-5">
+            <h4 class="text-lg font-bold text-slate-800">Edit Student Information</h4>
+            <button type="button" onclick="toggleStudentEdit(false)" class="text-xs text-slate-500 hover:text-slate-800 px-3 py-1 border rounded-lg">Cancel</button>
+          </div>
+          <form id="student-edit-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+              <input type="text" id="edit-s-name" required class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Father's Name *</label>
+              <input type="text" id="edit-s-father" required class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+              <input type="text" id="edit-s-phone" required class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">City *</label>
+              <input type="text" id="edit-s-city" required class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Education / Degree *</label>
+              <input type="text" id="edit-s-edu" required class="w-full px-4 py-2 border rounded-xl text-sm" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Update Profile Picture (Optional - JPG/PNG)</label>
+              <input type="file" id="edit-s-pfp" accept="image/*" class="w-full px-4 py-2 border rounded-xl text-sm bg-slate-50" />
+            </div>
+            <button type="submit" class="md:col-span-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl transition">
+              Save Updated Profile ✓
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Enrollment Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <h4 class="text-lg font-bold text-slate-800">Confirm Course Enrollment</h4>
+      <p id="confirm-text" class="text-sm text-slate-600 mt-2"></p>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border text-slate-600 hover:bg-slate-100 text-sm font-medium">Cancel</button>
+        <button id="confirm-enroll-btn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Confirm &amp; Enroll</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assignment Submission Modal -->
+  <div id="submit-modal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl">
+      <h4 id="submit-modal-title" class="text-lg font-bold text-slate-800">Submit Assignment</h4>
+      <p class="text-xs text-slate-500 mt-1">Provide your written answer, upload a file, or both.</p>
+
+      <form id="assignment-submit-form" class="mt-4 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Written Answer / Notes (Optional if uploading file)</label>
+          <textarea id="sub-text" rows="3" placeholder="Type your solution or notes here..." class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Attach Solution File (PDF, ZIP, DOCX, Code, etc.)</label>
+          <input type="file" id="sub-file" class="w-full px-3 py-2 border rounded-xl text-sm bg-slate-50" />
+        </div>
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" onclick="closeSubmitModal()" class="px-4 py-2 rounded-xl border text-slate-600 hover:bg-slate-100 text-sm font-medium">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Submit Work</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    checkAuth("student");
+    let currentUser = null;
+    let pendingCourseId = null;
+    let activeAssignmentId = null;
+    let allAttendanceRecords = [];
+    let globalCourseMap = {};
+    let enrolledCourseIds = [];
+    let catalogSearchTimer = null;
+
+    function showSection(name) {
+      if (!currentUser || !currentUser.is_verified) {
+        showToast("Please complete your profile verification first!", true);
+        return;
+      }
+      ["catalog", "mylearning", "assignments", "attendance", "fees", "profile"].forEach(s => {
+        document.getElementById(`sec-${s}`).classList.toggle("hidden", s !== name);
+        const navBtn = document.getElementById(`nav-${s}`);
+        if (s === name) {
+          navBtn.classList.add("bg-slate-800", "text-white", "font-medium");
+          navBtn.classList.remove("text-slate-300");
+        } else {
+          navBtn.classList.remove("bg-slate-800", "text-white", "font-medium");
+          navBtn.classList.add("text-slate-300");
+        }
+      });
+    }
+
+    function openCourseTab(courseId, sectionName) {
+      showSection(sectionName);
+      if (sectionName === "mylearning") {
+        document.getElementById("my-course-select").value = String(courseId);
+        loadStudentLectures();
+      } else if (sectionName === "assignments") {
+        document.getElementById("my-as-course-select").value = String(courseId);
+        loadStudentAssignments();
+      }
+    }
+
+    function toggleStudentEdit(showEdit) {
+      document.getElementById("profile-edit-card").classList.toggle("hidden", !showEdit);
+      if (showEdit && currentUser) {
+        document.getElementById("edit-s-name").value = currentUser.name || "";
+        document.getElementById("edit-s-father").value = currentUser.father_name || "";
+        document.getElementById("edit-s-phone").value = currentUser.phone || "";
+        document.getElementById("edit-s-city").value = currentUser.city || "";
+        document.getElementById("edit-s-edu").value = currentUser.education || "";
+      }
+    }
+
+    function renderOnboardingState(user) {
+      document.getElementById("sidebar-name").innerText = user.name;
+      if (user.profile_pic) {
+        document.getElementById("sidebar-pfp").src = `${API_URL}${user.profile_pic}`;
+      }
+
+      if (user.is_verified) {
+        document.getElementById("sidebar-status").innerText = "Verified Student ✓";
+        document.getElementById("sidebar-status").className = "text-[11px] font-semibold text-emerald-400";
+        document.getElementById("sec-onboarding").classList.add("hidden");
+        document.getElementById("verified-workspace").classList.remove("hidden");
+
+        document.getElementById("profile-details-card").innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-6">
+            <div class="flex items-center gap-5">
+              <img src="${user.profile_pic ? API_URL + user.profile_pic : 'https://ui-avatars.com/api/?name=' + encodeURIComponent(user.name)}" class="w-20 h-20 rounded-2xl object-cover border-2 border-emerald-500" />
+              <div>
+                <span class="text-xs font-bold bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">Verified Account ✓</span>
+                <h4 class="text-xl font-bold text-slate-800 mt-2">${user.name}</h4>
+                <p class="text-sm text-slate-500">${user.email}</p>
+              </div>
+            </div>
+            <button onclick="toggleStudentEdit(true)" class="self-start sm:self-center bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">
+              Edit Profile Details
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-6 text-sm">
+            <div><span class="text-slate-400 block text-xs">Father's Name</span><strong class="text-slate-800">${user.father_name || "-"}</strong></div>
+            <div><span class="text-slate-400 block text-xs">Phone Number</span><strong class="text-slate-800">${user.phone || "-"}</strong></div>
+            <div><span class="text-slate-400 block text-xs">City</span><strong class="text-slate-800">${user.city || "-"}</strong></div>
+            <div><span class="text-slate-400 block text-xs">Education</span><strong class="text-slate-800">${user.education || "-"}</strong></div>
+          </div>
+        `;
+        return true;
+      }
+
+      document.getElementById("sidebar-status").innerText = "Unverified Profile ⚠";
+      document.getElementById("verified-workspace").classList.add("hidden");
+      document.getElementById("sec-onboarding").classList.remove("hidden");
+
+      const step = user.on_boarding || 1;
+      document.getElementById("ob-step-badge").innerText = `Step ${Math.min(step, 3)} of 3`;
+
+      document.getElementById("ob-form-1").classList.toggle("hidden", step !== 1);
+      document.getElementById("ob-form-2").classList.toggle("hidden", step !== 2);
+      document.getElementById("ob-form-3").classList.toggle("hidden", step < 3);
+
+      document.getElementById("bar-step-1").className = step >= 1 ? "h-2 rounded-full bg-indigo-600" : "h-2 rounded-full bg-slate-200";
+      document.getElementById("bar-step-2").className = step >= 2 ? "h-2 rounded-full bg-indigo-600" : "h-2 rounded-full bg-slate-200";
+      document.getElementById("bar-step-3").className = step >= 3 ? "h-2 rounded-full bg-emerald-600" : "h-2 rounded-full bg-slate-200";
+      return false;
+    }
+
+    // Update Student Profile
+    document.getElementById("student-edit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData();
+      formData.append("name", document.getElementById("edit-s-name").value);
+      formData.append("father_name", document.getElementById("edit-s-father").value);
+      formData.append("phone", document.getElementById("edit-s-phone").value);
+      formData.append("city", document.getElementById("edit-s-city").value);
+      formData.append("education", document.getElementById("edit-s-edu").value);
+
+      const pfpFile = document.getElementById("edit-s-pfp").files[0];
+      if (pfpFile) formData.append("pfp", pfpFile);
+
+      try {
+        currentUser = await apiRequest("/profile/student", "PUT", formData, true);
+        showToast("Profile updated successfully!");
+        toggleStudentEdit(false);
+        renderOnboardingState(currentUser);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById("ob-form-1").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        currentUser = await apiRequest("/onboarding/student/step1", "PUT", {
+          father_name: document.getElementById("ob-father").value,
+          phone: document.getElementById("ob-phone").value,
+          city: document.getElementById("ob-city").value
+        });
+        showToast("Step 1 completed!");
+        renderOnboardingState(currentUser);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById("ob-form-2").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        currentUser = await apiRequest("/onboarding/student/step2", "PUT", {
+          education: document.getElementById("ob-edu").value
+        });
+        showToast("Step 2 completed!");
+        renderOnboardingState(currentUser);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById("ob-form-3").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = document.getElementById("ob-pfp").files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        currentUser = await apiRequest("/onboarding/pfp", "POST", formData, true);
+        showToast("Profile Verified! Welcome to EDU-PRO LMS.");
+        initStudentApp();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    function openConfirmModal(courseId, title, fee) {
+      pendingCourseId = courseId;
+      document.getElementById("confirm-text").innerHTML =
+        `Are you sure you want to enroll in <strong>${title}</strong> with a monthly fee of <strong>Rs. ${fee}</strong>?`;
+      const modal = document.getElementById("confirm-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeConfirmModal() {
+      pendingCourseId = null;
+      const modal = document.getElementById("confirm-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.getElementById("confirm-enroll-btn").addEventListener("click", async () => {
+      if (!pendingCourseId) return;
+      const courseId = pendingCourseId;
+      closeConfirmModal();
+      try {
+        await apiRequest("/enrollments", "POST", { course_id: courseId });
+        showToast("Enrolled! Your fee challan has been auto-generated.");
+        loadStudentPortal();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    function openSubmitModal(assignmentId, title) {
+      activeAssignmentId = assignmentId;
+      document.getElementById("submit-modal-title").innerText = `Submit: ${title}`;
+      document.getElementById("assignment-submit-form").reset();
+      const modal = document.getElementById("submit-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSubmitModal() {
+      activeAssignmentId = null;
+      const modal = document.getElementById("submit-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.getElementById("assignment-submit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeAssignmentId) return;
+
+      const text = document.getElementById("sub-text").value.trim();
+      const file = document.getElementById("sub-file").files[0];
+
+      if (!text && !file) {
+        showToast("Please provide either submission text or a file!", true);
+        return;
+      }
+
+      const formData = new FormData();
+      if (text) formData.append("submission_text", text);
+      if (file) formData.append("submission_file", file);
+
+      try {
+        await apiRequest(`/assignments/${activeAssignmentId}/submit`, "POST", formData, true);
+        showToast("Assignment submitted successfully!");
+        closeSubmitModal();
+        loadStudentPortal();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    function renderCatalogGrid(coursesList) {
+      const catalogGrid = document.getElementById("catalog-grid");
+      catalogGrid.innerHTML = "";
+
+      if (!coursesList.length) {
+        catalogGrid.innerHTML = `<p class="md:col-span-2 lg:col-span-3 py-10 text-center text-slate-400 text-sm">No courses found matching your category or search query.</p>`;
+        return;
+      }
+
+      coursesList.forEach(c => {
+        const isEnrolled = enrolledCourseIds.includes(c.id);
+        const safeTitle = c.title.replace(/'/g, "\\'");
+        const categoryBadge = c.category || "General";
+        const durationText = (c.start_date && c.end_date) ? `${c.start_date} → ${c.end_date}` : "Schedule TBA";
+
+        catalogGrid.innerHTML += `
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center gap-2">
+                <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">${categoryBadge}</span>
+                <span class="font-bold text-slate-800 shrink-0">Rs. ${c.fee}/mo</span>
+              </div>
+              <h4 class="text-lg font-bold text-slate-800 mt-3">${c.title}</h4>
+              <p class="text-sm text-slate-500 mt-1">${c.description}</p>
+              <div class="mt-4 pt-3 border-t border-slate-100 space-y-1 text-xs text-slate-500">
+                <p>Schedule: <span class="font-medium text-slate-700">${c.days}</span> · ${c.time}</p>
+                <p>Duration: <span class="font-medium text-indigo-600">${durationText}</span></p>
+              </div>
+            </div>
+            <div class="mt-5">
+              ${isEnrolled
+                ? `<button disabled class="w-full bg-slate-200 text-slate-600 font-semibold py-2 rounded-xl cursor-not-allowed">Enrolled ✓</button>`
+                : `<button onclick="openConfirmModal(${c.id}, '${safeTitle}', ${c.fee})" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-xl transition">Enroll Now</button>`
+              }
+            </div>
+          </div>`;
+      });
+    }
+
+    async function fetchFilteredCatalog() {
+      try {
+        const category = document.getElementById("student-category-filter").value;
+        const search = document.getElementById("student-course-search").value.trim();
+
+        const params = new URLSearchParams();
+        if (category && category !== "all") params.append("category", category);
+        if (search) params.append("search", search);
+
+        const queryString = params.toString() ? `?${params.toString()}` : "";
+        const filteredCourses = await apiRequest(`/courses${queryString}`);
+        renderCatalogGrid(filteredCourses);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function debouncedCatalogSearch() {
+      clearTimeout(catalogSearchTimer);
+      catalogSearchTimer = setTimeout(() => {
+        fetchFilteredCatalog();
+      }, 300);
+    }
+
+    async function loadStudentPortal() {
+      try {
+        const [allCourses, myEnrollments, myAttendance, fees, mySubmissions] = await Promise.all([
+          apiRequest("/courses"),
+          apiRequest("/my_enrollments"),
+          apiRequest("/my_attendance"),
+          apiRequest("/my_fees"),
+          apiRequest("/my_submissions")
+        ]);
+
+        enrolledCourseIds = myEnrollments.map(e => e.course_id);
+        globalCourseMap = Object.fromEntries(allCourses.map(c => [c.id, c]));
+        allAttendanceRecords = myAttendance || [];
+
+        const enrolledCourses = allCourses.filter(c => enrolledCourseIds.includes(c.id));
+
+        // Update Top KPI Cards & Sidebar Badges
+        document.getElementById("enrolled-badge").innerText = enrolledCourses.length;
+        document.getElementById("kpi-enrolled").innerText = enrolledCourses.length;
+        document.getElementById("kpi-available").innerText = `${allCourses.length} Total in Catalog`;
+
+        const totalAtt = allAttendanceRecords.length;
+        const presentAtt = allAttendanceRecords.filter(a => a.status === "Present").length;
+        const attPct = totalAtt > 0 ? Math.round((presentAtt / totalAtt) * 100) : 0;
+        document.getElementById("kpi-att-rate").innerText = `${attPct}%`;
+        document.getElementById("kpi-att-detail").innerText = `${presentAtt} Present / ${totalAtt} Classes`;
+
+        const gradedCount = (mySubmissions || []).filter(s => s.obtained_marks !== null && s.obtained_marks !== undefined).length;
+        document.getElementById("kpi-submissions").innerText = (mySubmissions || []).length;
+        document.getElementById("kpi-graded").innerText = `${gradedCount} Graded by Faculty`;
+
+        const unpaidFees = (fees || []).filter(f => f.status === "Unpaid");
+        const paidFees = (fees || []).filter(f => f.status === "Paid");
+        document.getElementById("kpi-unpaid-fees").innerText = unpaidFees.length;
+        document.getElementById("kpi-paid-fees").innerText = `${paidFees.length} Paid Challans`;
+
+        const unpaidBadge = document.getElementById("student-unpaid-badge");
+        if (unpaidFees.length > 0) {
+          unpaidBadge.innerText = unpaidFees.length;
+          unpaidBadge.classList.remove("hidden");
+        } else {
+          unpaidBadge.classList.add("hidden");
+        }
+
+        // Render Quick Active Enrollments Strip
+        const enrolledStrip = document.getElementById("my-enrolled-strip");
+        const enrolledCards = document.getElementById("my-enrolled-cards");
+        if (enrolledCourses.length > 0) {
+          enrolledStrip.classList.remove("hidden");
+          document.getElementById("my-enrolled-count-pill").innerText = `${enrolledCourses.length} Course${enrolledCourses.length === 1 ? "" : "s"}`;
+          enrolledCards.innerHTML = enrolledCourses.map(c => `
+            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">${c.category || "General"}</span>
+                  <span class="text-[11px] font-semibold text-emerald-700">Active ✓</span>
+                </div>
+                <h4 class="font-bold text-slate-800 mt-2">${c.title}</h4>
+                <p class="text-xs text-slate-500 mt-1">${c.days} · ${c.time}</p>
+              </div>
+              <div class="flex items-center gap-2 pt-2 border-t border-emerald-200/70">
+                <button onclick="openCourseTab(${c.id}, 'mylearning')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-1.5 rounded-lg transition">
+                  Lectures
+                </button>
+                <button onclick="openCourseTab(${c.id}, 'assignments')" class="flex-1 bg-white hover:bg-slate-50 text-indigo-600 border border-indigo-200 text-xs font-semibold py-1.5 rounded-lg transition">
+                  Assignments
+                </button>
+              </div>
+            </div>
+          `).join("");
+        } else {
+          enrolledStrip.classList.add("hidden");
+        }
+
+        const uniqueCategories = [...new Set(allCourses.map(c => c.category).filter(Boolean))];
+        const catFilter = document.getElementById("student-category-filter");
+        catFilter.innerHTML = `<option value="all">All Categories</option>` +
+          uniqueCategories.map(cat => `<option value="${cat}">${cat}</option>`).join("");
+
+        const myCourseSelect = document.getElementById("my-course-select");
+        const myAsCourseSelect = document.getElementById("my-as-course-select");
+        const attCourseFilter = document.getElementById("att-course-filter");
+
+        renderCatalogGrid(allCourses);
+
+        // Auto-populate and auto-select the first enrolled course across all tabs
+        if (enrolledCourses.length > 0) {
+          const optionsHtml = enrolledCourses.map(c => `<option value="${c.id}">${c.title}</option>`).join("");
+          myCourseSelect.innerHTML = optionsHtml;
+          myAsCourseSelect.innerHTML = optionsHtml;
+          attCourseFilter.innerHTML = `<option value="all">All Enrolled Courses</option>` + optionsHtml;
+          attCourseFilter.value = String(enrolledCourses[0].id);
+
+          loadStudentLectures();
+          loadStudentAssignments();
+        } else {
+          const emptyOpt = `<option value="">No Enrolled Courses Yet</option>`;
+          myCourseSelect.innerHTML = emptyOpt;
+          myAsCourseSelect.innerHTML = emptyOpt;
+          attCourseFilter.innerHTML = emptyOpt;
+          document.getElementById("student-lectures").innerHTML = `<p class="text-slate-500 text-sm">Enroll in a course from the Course Catalog first.</p>`;
+          document.getElementById("student-assignments-list").innerHTML = `<p class="text-slate-500 text-sm">Enroll in a course from the Course Catalog first.</p>`;
+        }
+
+        loadAttendanceSummary();
+
+        // Render Auto-Generated Challans
+        const feesGrid = document.getElementById("student-fees-grid");
+        feesGrid.innerHTML = fees.length ? "" : `<p class="text-slate-500">No fee challans generated yet. Enroll in a course first.</p>`;
+        fees.forEach(f => {
+          const cTitle = globalCourseMap[f.course_id] ? globalCourseMap[f.course_id].title : `Course #${f.course_id}`;
+          const challanNo = `CH-${1000 + f.id}`;
+          feesGrid.innerHTML += `
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+              <div class="flex justify-between items-start">
+                <div>
+                  <span class="text-xs font-mono font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Challan: ${challanNo}</span>
+                  <h4 class="font-bold text-slate-800 text-lg mt-2">${cTitle}</h4>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold ${
+                  f.status === 'Paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+                }">${f.status}</span>
+              </div>
+              <div class="mt-4 pt-3 border-t space-y-1.5 text-sm text-slate-600">
+                <p>Course Fee: <strong>Rs. ${f.total_amount}</strong></p>
+                <p>Paid Amount: <strong>Rs. ${f.paid_amount}</strong></p>
+                <p>Due Date: <strong>${f.due_date}</strong></p>
+              </div>
+            </div>`;
+        });
+
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function loadStudentLectures() {
+      const courseId = document.getElementById("my-course-select").value;
+      const container = document.getElementById("student-lectures");
+      const progressCard = document.getElementById("course-progress-card");
+      if (!courseId) {
+        progressCard.classList.add("hidden");
+        return;
+      }
+
+      try {
+        const [lectures, progress] = await Promise.all([
+          apiRequest(`/courses/${courseId}/lectures`),
+          apiRequest(`/courses/${courseId}/progress`)
+        ]);
+
+        progressCard.classList.remove("hidden");
+        document.getElementById("progress-label").innerText =
+          `${progress.progress_percentage}% (${progress.completed_lectures}/${progress.total_lectures} Completed)`;
+        document.getElementById("progress-bar").style.width = `${progress.progress_percentage}%`;
+
+        const completedIds = new Set(progress.completed_lecture_ids || []);
+
+        container.innerHTML = lectures.length ? "" : `<p class="text-slate-400 text-sm">No lectures uploaded for this course yet.</p>`;
+        lectures.forEach(l => {
+          const watchHref = l.video_file ? `${API_URL}${l.video_file}` : l.video_url;
+          const isDone = completedIds.has(l.id);
+          container.innerHTML += `
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h4 class="font-bold text-slate-800">${l.title}</h4>
+                  ${isDone ? `<span class="text-[11px] font-semibold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">Completed ✓</span>` : ""}
+                </div>
+                <p class="text-sm text-slate-500 mt-1">${l.description || "No description"}</p>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <button onclick="markLectureComplete(${l.id})" class="${isDone ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} font-medium text-xs px-4 py-2.5 rounded-xl transition">
+                  ${isDone ? 'Completed ✓' : 'Mark Complete ✓'}
+                </button>
+                <a href="${watchHref}" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm px-5 py-2.5 rounded-xl">
+                  Watch Lecture
+                </a>
+              </div>
+            </div>`;
+        });
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function markLectureComplete(lectureId) {
+      try {
+        const res = await apiRequest(`/lectures/${lectureId}/complete`, "POST");
+        showToast(res.message);
+        loadStudentLectures();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function loadStudentAssignments() {
+      const courseId = document.getElementById("my-as-course-select").value;
+      const container = document.getElementById("student-assignments-list");
+      if (!courseId) return;
+
+      try {
+        const [assignments, mySubmissions] = await Promise.all([
+          apiRequest(`/courses/${courseId}/assignments`),
+          apiRequest("/my_submissions")
+        ]);
+
+        const subMap = Object.fromEntries(mySubmissions.map(s => [s.assignment_id, s]));
+
+        container.innerHTML = assignments.length ? "" : `<p class="text-slate-400 text-sm">No assignments posted for this course yet.</p>`;
+        assignments.forEach(a => {
+          const safeTitle = a.title.replace(/'/g, "\\'");
+          const sub = subMap[a.id];
+          const isGraded = sub && sub.obtained_marks !== null && sub.obtained_marks !== undefined;
+
+          let statusHtml = "";
+          if (!sub) {
+            statusHtml = `
+              <button onclick="openSubmitModal(${a.id}, '${safeTitle}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shrink-0">
+                Submit Assignment
+              </button>`;
+          } else if (isGraded) {
+            statusHtml = `
+              <div class="text-right shrink-0 bg-emerald-50 border border-emerald-200 px-4 py-2.5 rounded-xl">
+                <span class="block text-xs font-bold text-emerald-700">Graded ✓</span>
+                <span class="text-lg font-extrabold text-emerald-800">${sub.obtained_marks} / ${a.total_marks}</span>
+              </div>`;
+          } else {
+            statusHtml = `
+              <span class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 shrink-0">
+                Submitted · Awaiting Grading
+              </span>`;
+          }
+
+          container.innerHTML += `
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+              <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h4 class="font-bold text-slate-800 text-lg">${a.title}</h4>
+                    <span class="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2.5 py-0.5 rounded-full">Total Marks: ${a.total_marks}</span>
+                  </div>
+                  <p class="text-sm text-slate-600 mt-1">${a.description}</p>
+                  <p class="text-xs text-rose-600 font-medium mt-2">Due Date: ${a.due_date}</p>
+                </div>
+                ${statusHtml}
+              </div>
+
+              ${sub ? `
+                <div class="pt-3 border-t text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                  <span>Submitted on: <strong>${new Date(sub.submitted_at).toLocaleString()}</strong></span>
+                  ${sub.submission_file ? `<a href="${API_URL}${sub.submission_file}" target="_blank" class="text-indigo-600 font-semibold hover:underline">View My Uploaded File ↗</a>` : ""}
+                </div>
+              ` : ""}
+
+              ${isGraded && sub.remarks ? `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                  <strong class="text-slate-900">Teacher Remarks:</strong> ${sub.remarks}
+                </div>
+              ` : ""}
+            </div>`;
+        });
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function loadAttendanceSummary() {
+      const filterVal = document.getElementById("att-course-filter").value;
+      const card = document.getElementById("att-summary-card");
+      const attTbody = document.getElementById("student-att-table");
+
+      const filteredRecords = (!filterVal || filterVal === "all")
+        ? allAttendanceRecords
+        : allAttendanceRecords.filter(r => String(r.course_id) === String(filterVal));
+
+      attTbody.innerHTML = filteredRecords.length
+        ? ""
+        : `<tr><td colspan="3" class="py-4 text-slate-400">No attendance records found.</td></tr>`;
+
+      filteredRecords.forEach(a => {
+        const cTitle = globalCourseMap[a.course_id] ? globalCourseMap[a.course_id].title : `Course #${a.course_id}`;
+        attTbody.innerHTML += `
+          <tr>
+            <td class="py-3 font-medium">${cTitle}</td>
+            <td class="py-3">${a.date}</td>
+            <td class="py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${
+              a.status === 'Present' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+            }">${a.status}</span></td>
+          </tr>`;
+      });
+
+      if (!filterVal || filterVal === "all") {
+        card.classList.add("hidden");
+        return;
+      }
+
+      try {
+        const summary = await apiRequest(`/courses/${filterVal}/attendance_summary`);
+        card.classList.remove("hidden");
+        document.getElementById("sum-total").innerText = summary.total_classes;
+        document.getElementById("sum-present").innerText = summary.present_classes;
+        document.getElementById("sum-absent").innerText = summary.absent_classes;
+        document.getElementById("sum-percent").innerText = `${summary.attendance_percentage}%`;
+
+        const badge = document.getElementById("sum-badge");
+        if (summary.is_eligible_for_exam) {
+          badge.innerText = "Eligible ✓";
+          badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700";
+        } else {
+          badge.innerText = "Short Attendance (< 75%)";
+          badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700";
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function initStudentApp() {
+      try {
+        currentUser = await apiRequest("/me");
+        const isVerified = renderOnboardingState(currentUser);
+        if (isVerified) {
+          loadStudentPortal();
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    initStudentApp();
+  </script>
+</body>
+</html>

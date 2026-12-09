@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EDU-PRO LMS | Modern University Learning Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-white font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center font-bold text-lg shadow-lg shadow-indigo-500/30">
+          E
+        </div>
+        <span class="text-xl font-bold tracking-wide">EDU-PRO <span class="text-indigo-400">LMS</span></span>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm text-slate-300">
+        <a href="#features" class="hover:text-white transition">Features</a>
+        <a href="#portals" class="hover:text-white transition">Portals</a>
+        <a href="#live-courses" class="hover:text-white transition">Courses</a>
+      </nav>
+
+      <div id="nav-auth-actions" class="flex items-center gap-3">
+        <button onclick="openModal('login')" class="px-5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800 transition">
+          Login
+        </button>
+        <button onclick="openModal('register')" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 transition">
+          Register
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden pt-20 pb-24 px-6">
+    <div class="absolute top-10 left-1/2 -translate-x-1/2 w-[650px] h-[320px] bg-indigo-600/20 blur-[130px] rounded-full pointer-events-none"></div>
+
+    <div class="max-w-4xl mx-auto text-center relative z-10">
+      <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 mb-6">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        PostgreSQL Powered · Role-Based University LMS
+      </span>
+
+      <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight leading-tight">
+        Streamline Learning, Teaching &amp; <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">Campus Operations</span>
+      </h1>
+
+      <p class="mt-6 text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+        Manage courses, video lectures, assignments &amp; grading, daily attendance eligibility, and automated 30-day fee challans in one unified platform.
+      </p>
+
+      <div id="hero-cta-actions" class="mt-10 flex flex-wrap justify-center gap-4">
+        <button onclick="openModal('login')" class="px-8 py-3.5 rounded-xl font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xl shadow-indigo-600/30 transition">
+          Access Your Portal
+        </button>
+        <button onclick="openModal('register')" class="px-8 py-3.5 rounded-xl font-semibold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition">
+          New Student Registration
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Role Preview Tabs -->
+  <section id="portals" class="max-w-6xl mx-auto px-6 py-12">
+    <div class="text-center mb-8">
+      <h2 class="text-2xl md:text-3xl font-bold">Explore Role-Based Workspaces</h2>
+      <p class="text-slate-400 text-sm mt-2">Click any role below to preview what each portal unlocks</p>
+    </div>
+
+    <div class="flex justify-center gap-3 mb-8">
+      <button onclick="switchPortalPreview('student')" id="tab-student" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 text-white transition">
+        Student Portal
+      </button>
+      <button onclick="switchPortalPreview('teacher')" id="tab-teacher" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 transition">
+        Teacher Portal
+      </button>
+      <button onclick="switchPortalPreview('admin')" id="tab-admin" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 transition">
+        Admin Control Center
+      </button>
+    </div>
+
+    <div id="portal-preview-card" class="bg-slate-900/80 border border-slate-800 rounded-3xl p-8 md:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+      <!-- Populated dynamically via JS -->
+    </div>
+  </section>
+
+  <!-- Key Features Grid -->
+  <section id="features" class="max-w-7xl mx-auto px-6 py-16 border-t border-slate-900">
+    <div class="text-center mb-14">
+      <h2 class="text-2xl md:text-3xl font-bold">Everything Your Campus Needs</h2>
+      <p class="text-slate-400 text-sm mt-2">Engineered with FastAPI, PostgreSQL &amp; JWT Security</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="bg-slate-900/70 border border-slate-800 p-6 rounded-2xl hover:border-indigo-500/40 transition">
+        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center font-bold mb-4">01</div>
+        <h3 class="text-base font-bold text-white">Video Lectures &amp; Progress</h3>
+        <p class="text-slate-400 text-xs mt-2 leading-relaxed">Upload MP4 files or video links with per-lecture completion tracking and live progress bars.</p>
+      </div>
+
+      <div class="bg-slate-900/70 border border-slate-800 p-6 rounded-2xl hover:border-cyan-500/40 transition">
+        <div class="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center font-bold mb-4">02</div>
+        <h3 class="text-base font-bold text-white">Assignments &amp; Grading</h3>
+        <p class="text-slate-400 text-xs mt-2 leading-relaxed">Post assignments with deadlines, collect file/text submissions, and grade with remarks.</p>
+      </div>
+
+      <div class="bg-slate-900/70 border border-slate-800 p-6 rounded-2xl hover:border-emerald-500/40 transition">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold mb-4">03</div>
+        <h3 class="text-base font-bold text-white">75% Exam Eligibility</h3>
+        <p class="text-slate-400 text-xs mt-2 leading-relaxed">Real-time attendance percentage calculator automatically flags exam eligibility per course.</p>
+      </div>
+
+      <div class="bg-slate-900/70 border border-slate-800 p-6 rounded-2xl hover:border-amber-500/40 transition">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold mb-4">04</div>
+        <h3 class="text-base font-bold text-white">Auto Fee Challans</h3>
+        <p class="text-slate-400 text-xs mt-2 leading-relaxed">Enrollment instantly generates unique fee challans with 30-day renewal verification.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Courses Preview (Loads automatically if user is logged in, or shows CTA) -->
+  <section id="live-courses" class="max-w-7xl mx-auto px-6 py-12 border-t border-slate-900">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+      <div>
+        <h2 class="text-2xl font-bold">Featured Academic Programs</h2>
+        <p class="text-slate-400 text-sm mt-1">Sign in or register as a student to enroll and generate your fee challan</p>
+      </div>
+      <button onclick="openModal('register')" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white self-start">
+        Enroll as Student →
+      </button>
+    </div>
+
+    <div id="landing-courses-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-slate-900/70 border border-slate-800 p-6 rounded-2xl">
+        <span class="text-xs font-semibold text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-lg">Backend Track</span>
+        <h4 class="text-lg font-bold mt-3">FastAPI &amp; PostgreSQL Engineering</h4>
+        <p class="text-xs text-slate-400 mt-2">Build production REST APIs, JWT auth, RBAC, and relational database schemas.</p>
+        <button onclick="openModal('login')" class="mt-5 w-full py-2 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-semibold transition">Sign In to View Schedule</button>
+      </div>
+
+      <div class="bg-slate-900/70 border border-slate-800 p-6 rounded-2xl">
+        <span class="text-xs font-semibold text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-lg">Full-Stack Track</span>
+        <h4 class="text-lg font-bold mt-3">Modern Web Architecture</h4>
+        <p class="text-xs text-slate-400 mt-2">Master responsive Tailwind interfaces, asynchronous API integration, and state flows.</p>
+        <button onclick="openModal('login')" class="mt-5 w-full py-2 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-semibold transition">Sign In to View Schedule</button>
+      </div>
+
+      <div class="bg-slate-900/70 border border-slate-800 p-6 rounded-2xl">
+        <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg">Data Track</span>
+        <h4 class="text-lg font-bold mt-3">Applied Database Systems</h4>
+        <p class="text-xs text-slate-400 mt-2">Hands-on SQL modeling, indexing, migrations, and transactional integrity.</p>
+        <button onclick="openModal('login')" class="mt-5 w-full py-2 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-semibold transition">Sign In to View Schedule</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-900 py-8 px-6 text-center text-slate-500 text-sm">
+    &copy; 2026 EDU-PRO LMS. Engineered by Ammar. All rights reserved.
+  </footer>
+
+  <!-- Auth Modal (Login & Register Popup) -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-white text-slate-900 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden relative">
+      <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center font-bold">
+        ✕
+      </button>
+
+      <div class="bg-indigo-600 p-6 text-white">
+        <h3 id="modal-title" class="text-xl font-bold">Welcome Back</h3>
+        <p id="modal-subtitle" class="text-indigo-200 text-xs mt-1">Sign in with your university email to access your dashboard</p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="p-6 space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Email Address</label>
+          <input type="email" id="login-email" required placeholder="you@university.edu"
+            class="mt-1 w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••"
+            class="mt-1 w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <button type="submit" id="login-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">
+          Sign In
+        </button>
+        <p class="text-center text-xs text-slate-500 pt-2">
+          New student? <button type="button" onclick="openModal('register')" class="text-indigo-600 font-semibold hover:underline">Create an account</button>
+        </p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="p-6 space-y-4 hidden">
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Full Name</label>
+          <input type="text" id="reg-name" required placeholder="Enter your full name"
+            class="mt-1 w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Email Address</label>
+          <input type="email" id="reg-email" required placeholder="you@student.edu"
+            class="mt-1 w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Password</label>
+          <input type="password" id="reg-password" required placeholder="Create a password"
+            class="mt-1 w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl transition">
+          Register Account
+        </button>
+        <p class="text-center text-xs text-slate-500 pt-2">
+          Already have an account? <button type="button" onclick="openModal('login')" class="text-indigo-600 font-semibold hover:underline">Sign In</button>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const modal = document.getElementById("auth-modal");
+    const loginForm = document.getElementById("login-form");
+    const registerForm = document.getElementById("register-form");
+    const modalTitle = document.getElementById("modal-title");
+    const modalSubtitle = document.getElementById("modal-subtitle");
+
+    const portalPreviews = {
+      student: {
+        badge: "Student Experience",
+        badgeClass: "bg-emerald-500/15 text-emerald-300",
+        title: "Self-Paced Learning & Live Academic Tracking",
+        desc: "Enroll in courses with instant fee challan generation, watch video lectures with completion tracking, submit assignments, and monitor your 75% exam eligibility.",
+        bullets: [
+          "One-click enrollment with automated fee challan ID",
+          "Live lecture progress bar & completion checkpoints",
+          "Upload PDF/ZIP/Code assignments & view teacher remarks"
+        ]
+      },
+      teacher: {
+        badge: "Faculty Workspace",
+        badgeClass: "bg-indigo-500/15 text-indigo-300",
+        title: "Course Delivery, Attendance & Fast Grading",
+        desc: "Manage assigned courses effortlessly—upload video files or URLs, mark daily student attendance, create assignments, and grade submissions with remarks.",
+        bullets: [
+          "Upload local MP4 lectures or external video links",
+          "Course-locked attendance marking with instant updates",
+          "Review student files and assign marks out of total score"
+        ]
+      },
+      admin: {
+        badge: "Administration Hub",
+        badgeClass: "bg-cyan-500/15 text-cyan-300",
+        title: "Complete Campus Governance & Fee Verification",
+        desc: "Onboard faculty members, publish courses with schedules, inspect course rosters, and verify student fee challans for 30-day active cycles.",
+        bullets: [
+          "Create teacher accounts and assign courses",
+          "Real-time revenue tracking & pending challan alerts",
+          "Inspect enrolled students and assignments per course"
+        ]
+      }
+    };
+
+    function switchPortalPreview(role) {
+      ["student", "teacher", "admin"].forEach(r => {
+        const btn = document.getElementById(`tab-${r}`);
+        if (r === role) {
+          btn.className = "px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 transition";
+        } else {
+          btn.className = "px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 transition";
+        }
+      });
+
+      const data = portalPreviews[role];
+      document.getElementById("portal-preview-card").innerHTML = `
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold ${data.badgeClass}">${data.badge}</span>
+          <h3 class="text-2xl font-bold text-white mt-3">${data.title}</h3>
+          <p class="text-sm text-slate-400 mt-3 leading-relaxed">${data.desc}</p>
+          <button onclick="openModal('login')" class="mt-6 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">
+            Launch ${role.charAt(0).toUpperCase() + role.slice(1)} Portal →
+          </button>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-6 space-y-3">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Key Capabilities</p>
+          ${data.bullets.map(b => `
+            <div class="flex items-start gap-3 text-sm text-slate-200">
+              <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs shrink-0 mt-0.5">✓</span>
+              <span>${b}</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function openModal(mode) {
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      if (mode === "login") {
+        loginForm.classList.remove("hidden");
+        registerForm.classList.add("hidden");
+        modalTitle.innerText = "Welcome Back";
+        modalSubtitle.innerText = "Sign in to automatically open your assigned portal";
+      } else {
+        loginForm.classList.add("hidden");
+        registerForm.classList.remove("hidden");
+        modalTitle.innerText = "Create Student Account";
+        modalSubtitle.innerText = "Register to explore courses, lectures, and academic records";
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    // Check if user is already logged in
+    function checkExistingSession() {
+      const token = getToken();
+      const role = getRole();
+      if (!token || !role) return;
+
+      const targetPage = role === "admin" ? "admin.html" : role === "teacher" ? "teacher.html" : "student.html";
+      const label = role.charAt(0).toUpperCase() + role.slice(1);
+
+      document.getElementById("nav-auth-actions").innerHTML = `
+        <a href="${targetPage}" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg transition">
+          Go to ${label} Dashboard →
+        </a>
+        <button onclick="logout()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">
+          Logout
+        </button>
+      `;
+
+      document.getElementById("hero-cta-actions").innerHTML = `
+        <a href="${targetPage}" class="px-8 py-3.5 rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xl shadow-emerald-600/30 transition">
+          Continue to ${label} Portal →
+        </a>
+      `;
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("login-submit-btn");
+      btn.disabled = true;
+      btn.innerText = "Signing in...";
+
+      const formData = new URLSearchParams();
+      formData.append("username", document.getElementById("login-email").value);
+      formData.append("password", document.getElementById("login-password").value);
+
+      try {
+        const res = await fetch(`${API_URL}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Invalid credentials");
+
+        localStorage.setItem("token", data.access_token);
+        localStorage.setItem("role", data.role);
+
+        if (data.role === "admin") window.location.href = "admin.html";
+        else if (data.role === "teacher") window.location.href = "teacher.html";
+        else window.location.href = "student.html";
+      } catch (err) {
+        showToast(err.message, true);
+        btn.disabled = false;
+        btn.innerText = "Sign In";
+      }
+    });
+
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await fetch(`${API_URL}/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: document.getElementById("reg-name").value,
+            email: document.getElementById("reg-email").value,
+            password: document.getElementById("reg-password").value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Registration failed");
+
+        showToast("Registration successful! Please sign in.");
+        openModal("login");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    switchPortalPreview("student");
+    checkExistingSession();
+  </script>
+</body>
+</html>
